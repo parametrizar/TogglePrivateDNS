@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#1B6EF3</color>
+    <color name="status_ok">#1E8E3E</color>
+    <color name="status_warning">#B06000</color>
+</resources>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Private DNS Tile</string>
+    <string name="tile_label">Private DNS</string>
+    <string name="tile_subtitle_setup">Setup needed</string>
+
+    <string name="mode_off">Off</string>
+    <string name="mode_automatic">Automatic</string>
+    <string name="mode_hostname">Custom hostname</string>
+    <string name="mode_hostname_short">Custom</string>
+
+    <string name="tile_desc_setup">Private DNS setup required</string>
+    <string name="tile_desc_off">Private DNS is Off</string>
+    <string name="tile_desc_automatic">Private DNS is Automatic</string>
+    <string name="tile_desc_hostname">Private DNS is set to %1$s</string>
+
+    <string name="section_status">Current status</string>
+    <string name="label_current_mode">Mode: %1$s</string>
+    <string name="label_current_hostname">Provider: %1$s</string>
+    <string name="hostname_none">Not configured</string>
+    <string name="permission_granted">Permission granted</string>
+    <string name="permission_missing">One-time ADB permission required</string>
+
+    <string name="btn_add_tile">Add tile to Quick Settings</string>
+    <string name="btn_test_toggle">Cycle now</string>
+    <string name="btn_open_settings">Android DNS settings</string>
+
+    <string name="section_adb_setup">One-time ADB permission setup</string>
+    <string name="adb_explanation">Android protects Private DNS from third-party apps. Grant WRITE_SECURE_SETTINGS once via USB or Wireless Debugging (persists across reboots and updates):</string>
+    <string name="btn_copy_adb">Copy ADB command</string>
+    <string name="btn_recheck_permission">Re-check</string>
+    <string name="adb_copied">ADB command copied to clipboard</string>
+
+    <string name="section_tile_behavior">Tile behavior</string>
+    <string name="behavior_cycle_three_way">3-way cycle (Off → Automatic → Custom hostname)</string>
+    <string name="behavior_smart_on_off">Smart On / Off (Off ↔ last active On mode)</string>
+    <string name="behavior_hostname_off">Custom hostname ↔ Off</string>
+    <string name="behavior_auto_off">Automatic ↔ Off</string>
+    <string name="switch_require_unlock">Require unlock on lock screen</string>
+    <string name="switch_require_unlock_summary">Prompt for fingerprint, face, or PIN before toggling while locked</string>
+
+    <string name="section_hostname">Custom Private DNS hostname</string>
+    <string name="hostname_hint">Provider hostname (e.g. dns.google)</string>
+    <string name="hostname_helper">Used when toggling to Custom hostname mode</string>
+    <string name="btn_save_hostname">Save hostname</string>
+    <string name="hostname_saved">Saved hostname: %1$s</string>
+    <string name="hostname_invalid">Enter a valid domain hostname (no http:// or IP address)</string>
+
+    <string name="toast_missing_hostname">Set a custom Private DNS hostname in Private DNS Tile first</string>
+    <string name="toast_toggle_failed">Could not change Private DNS: %1$s</string>
+    <string name="toast_tile_added">Private DNS tile added to Quick Settings</string>
+    <string name="toast_tile_already_added">Private DNS tile is already in Quick Settings</string>
+    <string name="toast_tile_not_added">Tile was not added</string>
+    <string name="toast_permission_ready">Permission is active — you\'re ready to toggle!</string>
+    <string name="toast_permission_still_missing">Permission not granted yet. Run the ADB command and try again.</string>
+    <string name="toast_settings_unavailable">Could not open Android network settings</string>
+</resources>

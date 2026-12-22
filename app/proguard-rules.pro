@@ -1,0 +1,3 @@
+# Keep TileService and Activity entry points declared in AndroidManifest.xml
+-keep class com.parametrizar.toggleprivatedns.PrivateDnsTileService { *; }
+-keep class com.parametrizar.toggleprivatedns.MainActivity { *; }
