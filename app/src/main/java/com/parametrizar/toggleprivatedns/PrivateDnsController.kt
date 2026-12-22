@@ -32,6 +32,15 @@ class PrivateDnsController(context: Context) {
             Manifest.permission.WRITE_SECURE_SETTINGS
         ) == PackageManager.PERMISSION_GRANTED
 
+    fun isAccessibilityEnabled(): Boolean =
+        PrivateDnsAccessibilityService.isEnabled(appContext)
+
+    fun getExecutionMethod(): ToggleExecutionMethod =
+        PrivateDnsAccessibilityMatcher.resolveExecutionMethod(
+            hasWriteSecureSettings = hasWriteSecureSettingsPermission(),
+            isAccessibilityEnabled = isAccessibilityEnabled()
+        )
+
     fun adbGrantCommand(): String =
         "adb shell pm grant ${appContext.packageName} ${Manifest.permission.WRITE_SECURE_SETTINGS}"
 
@@ -113,26 +122,32 @@ class PrivateDnsController(context: Context) {
     }
 
     /**
-     * Advances Private DNS to the next state according to the user's configured [ToggleBehavior].
+     * Computes the next Private DNS state based on current settings and user preferences.
      */
-    fun toggle(): ToggleResult {
-        if (!hasWriteSecureSettingsPermission()) {
-            return ToggleResult.MissingPermission
-        }
-
+    fun computeNextToggleDecision(): ToggleDecision {
         val currentMode = getCurrentMode()
         if (currentMode != PrivateDnsMode.OFF) {
             preferences.lastActiveOnMode = currentMode
         }
 
         val hostname = getEffectiveHostname()
-        val decision = PrivateDnsStateMachine.computeNextMode(
+        return PrivateDnsStateMachine.computeNextMode(
             currentMode = currentMode,
             behavior = preferences.toggleBehavior,
             configuredHostname = hostname,
             lastActiveOnMode = preferences.lastActiveOnMode
         )
+    }
 
+    /**
+     * Advances Private DNS directly via `Settings.Global` (requires `WRITE_SECURE_SETTINGS`).
+     */
+    fun toggle(): ToggleResult {
+        if (!hasWriteSecureSettingsPermission()) {
+            return ToggleResult.MissingPermission
+        }
+
+        val decision = computeNextToggleDecision()
         val applyResult = applyMode(decision.nextMode, decision.targetHostname)
         return applyResult.fold(
             onSuccess = {
@@ -144,6 +159,25 @@ class PrivateDnsController(context: Context) {
             },
             onFailure = { ToggleResult.Error(it) }
         )
+    }
+
+    /**
+     * Arms the optional [PrivateDnsAccessibilityService] to select the next Private DNS mode
+     * as soon as Network & internet settings opens. Returns the computed [ToggleDecision]
+     * if armed, or null if the accessibility service is not currently running.
+     */
+    fun prepareAccessibilityToggle(): ToggleDecision? {
+        val decision = computeNextToggleDecision()
+        val armed = PrivateDnsAccessibilityService.armNextToggle(
+            targetMode = decision.nextMode,
+            targetHostname = decision.targetHostname
+        )
+        if (!armed) return null
+
+        if (decision.nextMode != PrivateDnsMode.OFF) {
+            preferences.lastActiveOnMode = decision.nextMode
+        }
+        return decision
     }
 
     companion object {

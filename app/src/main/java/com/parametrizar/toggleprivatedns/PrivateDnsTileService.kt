@@ -15,11 +15,13 @@ import android.service.quicksettings.TileService
 import android.widget.Toast
 
 /**
- * Quick Settings Tile that toggles Android's Private DNS mode.
+ * Quick Settings Tile that toggles Android's Private DNS mode using a 3-tier priority chain:
  *
- * - Supports 3-way cycling (Off -> Automatic -> Custom Hostname) by default, configurable in-app.
- * - Requires device unlock before toggling from the lock screen by default (`unlockAndRun`).
- * - Long-pressing the tile opens [MainActivity] via `ACTION_QS_TILE_PREFERENCES`.
+ * 1. **Direct silent toggle** (`WRITE_SECURE_SETTINGS` granted via ADB): instant background toggle.
+ * 2. **Accessibility auto-toggle** (optional, no ADB): opens Settings, auto-selects next mode, returns back.
+ * 3. **Settings shortcut** (zero setup): opens Android's Network & internet settings for manual switching.
+ *
+ * Long-pressing the tile always opens [MainActivity] via `ACTION_QS_TILE_PREFERENCES`.
  */
 class PrivateDnsTileService : TileService() {
 
@@ -50,21 +52,35 @@ class PrivateDnsTileService : TileService() {
     override fun onClick() {
         super.onClick()
 
-        if (!controller.hasWriteSecureSettingsPermission()) {
-            openAppForSetup()
-            return
-        }
-
-        if (controller.preferences.requireUnlockToToggle && isLocked) {
-            unlockAndRun {
-                performToggle()
+        when (controller.getExecutionMethod()) {
+            ToggleExecutionMethod.DIRECT_SILENT -> {
+                if (controller.preferences.requireUnlockToToggle && isLocked) {
+                    unlockAndRun { performDirectToggle() }
+                } else {
+                    performDirectToggle()
+                }
             }
-        } else {
-            performToggle()
+
+            ToggleExecutionMethod.ACCESSIBILITY_AUTO -> {
+                // Navigating Settings UI always requires the device to be unlocked
+                if (isLocked) {
+                    unlockAndRun { performAccessibilityToggle() }
+                } else {
+                    performAccessibilityToggle()
+                }
+            }
+
+            ToggleExecutionMethod.SETTINGS_SHORTCUT -> {
+                if (controller.preferences.requireUnlockToToggle && isLocked) {
+                    unlockAndRun { openNetworkSettings() }
+                } else {
+                    openNetworkSettings()
+                }
+            }
         }
     }
 
-    private fun performToggle() {
+    private fun performDirectToggle() {
         when (val result = controller.toggle()) {
             is ToggleResult.Success -> {
                 refreshTile()
@@ -79,7 +95,7 @@ class PrivateDnsTileService : TileService() {
 
             ToggleResult.MissingPermission -> {
                 refreshTile()
-                openAppForSetup()
+                openNetworkSettings()
             }
 
             is ToggleResult.Error -> {
@@ -93,14 +109,30 @@ class PrivateDnsTileService : TileService() {
         }
     }
 
-    private fun openAppForSetup() {
-        val intent = Intent(this, MainActivity::class.java).apply {
+    private fun performAccessibilityToggle() {
+        val decision = controller.prepareAccessibilityToggle()
+        if (decision?.missingHostnameWarning == true) {
+            Toast.makeText(
+                applicationContext,
+                R.string.toast_missing_hostname,
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+        openNetworkSettings()
+    }
+
+    private fun openNetworkSettings() {
+        val intent = Intent(Settings.ACTION_WIRELESS_SETTINGS).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }
+        launchActivityAndCollapse(intent, REQUEST_CODE_NETWORK_SETTINGS)
+    }
+
+    private fun launchActivityAndCollapse(intent: Intent, requestCode: Int) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             val pendingIntent = PendingIntent.getActivity(
                 this,
-                0,
+                requestCode,
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
@@ -114,17 +146,6 @@ class PrivateDnsTileService : TileService() {
     private fun refreshTile() {
         val tile = qsTile ?: return
         tile.label = getString(R.string.tile_label)
-
-        if (!controller.hasWriteSecureSettingsPermission()) {
-            tile.state = Tile.STATE_INACTIVE
-            tile.subtitle = getString(R.string.tile_subtitle_setup)
-            tile.icon = Icon.createWithResource(this, R.drawable.ic_dns_off)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                tile.stateDescription = getString(R.string.tile_desc_setup)
-            }
-            tile.updateTile()
-            return
-        }
 
         val currentMode = controller.getCurrentMode()
         val hostname = controller.getEffectiveHostname()
@@ -191,6 +212,8 @@ class PrivateDnsTileService : TileService() {
     }
 
     companion object {
+        private const val REQUEST_CODE_NETWORK_SETTINGS = 1001
+
         fun requestTileUpdate(context: Context) {
             try {
                 requestListeningState(

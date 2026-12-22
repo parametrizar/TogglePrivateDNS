@@ -2,14 +2,15 @@
 <resources>
     <string name="app_name">Private DNS Tile</string>
     <string name="tile_label">Private DNS</string>
-    <string name="tile_subtitle_setup">Setup needed</string>
+
+    <string name="accessibility_service_label">Private DNS Auto-Toggle</string>
+    <string name="accessibility_service_description">Optional no-ADB fallback. Briefly opens Settings when you tap the Private DNS Quick Settings tile, selects the next DNS mode, taps Save, and returns you to your screen.</string>
 
     <string name="mode_off">Off</string>
     <string name="mode_automatic">Automatic</string>
     <string name="mode_hostname">Custom hostname</string>
     <string name="mode_hostname_short">Custom</string>
 
-    <string name="tile_desc_setup">Private DNS setup required</string>
     <string name="tile_desc_off">Private DNS is Off</string>
     <string name="tile_desc_automatic">Private DNS is Automatic</string>
     <string name="tile_desc_hostname">Private DNS is set to %1$s</string>
@@ -18,15 +19,25 @@
     <string name="label_current_mode">Mode: %1$s</string>
     <string name="label_current_hostname">Provider: %1$s</string>
     <string name="hostname_none">Not configured</string>
-    <string name="permission_granted">Permission granted</string>
-    <string name="permission_missing">One-time ADB permission required</string>
+
+    <string name="method_direct_silent">Active method: Direct silent toggle (ADB granted)</string>
+    <string name="method_accessibility_auto">Active method: Auto-toggle via Accessibility (no ADB)</string>
+    <string name="method_settings_shortcut">Active method: Settings shortcut (zero setup)</string>
 
     <string name="btn_add_tile">Add tile to Quick Settings</string>
     <string name="btn_test_toggle">Cycle now</string>
     <string name="btn_open_settings">Android DNS settings</string>
 
-    <string name="section_adb_setup">One-time ADB permission setup</string>
-    <string name="adb_explanation">Android protects Private DNS from third-party apps. Grant WRITE_SECURE_SETTINGS once via USB or Wireless Debugging (persists across reboots and updates):</string>
+    <string name="section_accessibility_setup">No-ADB setup: Auto-toggle via Accessibility</string>
+    <string name="accessibility_explanation">Automatically taps through Private DNS settings when you tap the tile—no computer, USB, or Wireless Debugging needed. Scoped strictly to Android Settings.</string>
+    <string name="accessibility_restricted_tip">Tip for sideloaded APKs: if Android greys out the Accessibility switch, tap Open App Info → ⋮ (top right) → Allow restricted settings first.</string>
+    <string name="accessibility_status_enabled">Accessibility auto-toggle is active</string>
+    <string name="accessibility_status_disabled">Accessibility auto-toggle is off</string>
+    <string name="btn_open_accessibility">Open Accessibility</string>
+    <string name="btn_open_app_info">Open App Info</string>
+
+    <string name="section_adb_setup">Optional: Instant silent toggle (one-time ADB)</string>
+    <string name="adb_explanation">For instant background toggling with no Settings screen flash, grant WRITE_SECURE_SETTINGS once via ADB (persists across reboots and updates; you can disable debugging immediately after):</string>
     <string name="btn_copy_adb">Copy ADB command</string>
     <string name="btn_recheck_permission">Re-check</string>
     <string name="adb_copied">ADB command copied to clipboard</string>
@@ -51,7 +62,7 @@
     <string name="toast_tile_added">Private DNS tile added to Quick Settings</string>
     <string name="toast_tile_already_added">Private DNS tile is already in Quick Settings</string>
     <string name="toast_tile_not_added">Tile was not added</string>
-    <string name="toast_permission_ready">Permission is active — you\'re ready to toggle!</string>
-    <string name="toast_permission_still_missing">Permission not granted yet. Run the ADB command and try again.</string>
-    <string name="toast_settings_unavailable">Could not open Android network settings</string>
+    <string name="toast_permission_ready">ADB permission is active — instant silent toggle enabled!</string>
+    <string name="toast_permission_still_missing">ADB permission not granted yet. You can still use Accessibility auto-toggle or the Settings shortcut.</string>
+    <string name="toast_settings_unavailable">Could not open Android settings screen</string>
 </resources>

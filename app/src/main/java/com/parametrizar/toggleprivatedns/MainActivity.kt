@@ -8,6 +8,7 @@ import android.content.ComponentName
 import android.content.Intent
 import android.database.ContentObserver
 import android.graphics.drawable.Icon
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -81,27 +82,54 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.buttonTestToggle.setOnClickListener {
-            when (val result = controller.toggle()) {
-                is ToggleResult.Success -> {
-                    refreshUi()
-                    if (result.missingHostnameWarning) {
-                        showSnackbar(getString(R.string.toast_missing_hostname))
+            when (controller.getExecutionMethod()) {
+                ToggleExecutionMethod.DIRECT_SILENT -> {
+                    when (val result = controller.toggle()) {
+                        is ToggleResult.Success -> {
+                            refreshUi()
+                            if (result.missingHostnameWarning) {
+                                showSnackbar(getString(R.string.toast_missing_hostname))
+                            }
+                        }
+                        ToggleResult.MissingPermission -> {
+                            refreshUi()
+                            openAndroidNetworkSettings()
+                        }
+                        is ToggleResult.Error -> {
+                            showSnackbar(
+                                getString(R.string.toast_toggle_failed, result.cause.localizedMessage ?: "")
+                            )
+                        }
                     }
                 }
-                ToggleResult.MissingPermission -> {
-                    refreshUi()
-                    showSnackbar(getString(R.string.toast_permission_still_missing))
+
+                ToggleExecutionMethod.ACCESSIBILITY_AUTO -> {
+                    val decision = controller.prepareAccessibilityToggle()
+                    if (decision?.missingHostnameWarning == true) {
+                        Toast.makeText(this, R.string.toast_missing_hostname, Toast.LENGTH_SHORT).show()
+                    }
+                    openAndroidNetworkSettings()
                 }
-                is ToggleResult.Error -> {
-                    showSnackbar(
-                        getString(R.string.toast_toggle_failed, result.cause.localizedMessage ?: "")
-                    )
+
+                ToggleExecutionMethod.SETTINGS_SHORTCUT -> {
+                    openAndroidNetworkSettings()
                 }
             }
         }
 
         binding.buttonOpenSettings.setOnClickListener {
             openAndroidNetworkSettings()
+        }
+
+        binding.buttonOpenAccessibility.setOnClickListener {
+            openSafeIntent(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+
+        binding.buttonOpenAppInfo.setOnClickListener {
+            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.fromParts("package", packageName, null)
+            }
+            openSafeIntent(intent)
         }
 
         binding.buttonCopyAdb.setOnClickListener {
@@ -188,7 +216,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun refreshUi() {
-        val hasPermission = controller.hasWriteSecureSettingsPermission()
+        val method = controller.getExecutionMethod()
+        val hasAdbPermission = controller.hasWriteSecureSettingsPermission()
+        val hasAccessibility = controller.isAccessibilityEnabled()
         val currentMode = controller.getCurrentMode()
         val effectiveHostname = controller.getEffectiveHostname()
 
@@ -204,16 +234,35 @@ class MainActivity : AppCompatActivity() {
             effectiveHostname ?: getString(R.string.hostname_none)
         )
 
-        if (hasPermission) {
-            binding.textPermissionStatus.text = getString(R.string.permission_granted)
-            binding.textPermissionStatus.setTextColor(ContextCompat.getColor(this, R.color.status_ok))
+        when (method) {
+            ToggleExecutionMethod.DIRECT_SILENT -> {
+                binding.textExecutionMethod.text = getString(R.string.method_direct_silent)
+                binding.textExecutionMethod.setTextColor(ContextCompat.getColor(this, R.color.status_ok))
+            }
+            ToggleExecutionMethod.ACCESSIBILITY_AUTO -> {
+                binding.textExecutionMethod.text = getString(R.string.method_accessibility_auto)
+                binding.textExecutionMethod.setTextColor(ContextCompat.getColor(this, R.color.status_ok))
+            }
+            ToggleExecutionMethod.SETTINGS_SHORTCUT -> {
+                binding.textExecutionMethod.text = getString(R.string.method_settings_shortcut)
+                binding.textExecutionMethod.setTextColor(ContextCompat.getColor(this, R.color.status_warning))
+            }
+        }
+
+        if (hasAdbPermission) {
+            binding.cardAccessibilitySetup.visibility = View.GONE
             binding.cardAdbSetup.visibility = View.GONE
-            binding.buttonTestToggle.isEnabled = true
         } else {
-            binding.textPermissionStatus.text = getString(R.string.permission_missing)
-            binding.textPermissionStatus.setTextColor(ContextCompat.getColor(this, R.color.status_warning))
+            binding.cardAccessibilitySetup.visibility = View.VISIBLE
             binding.cardAdbSetup.visibility = View.VISIBLE
-            binding.buttonTestToggle.isEnabled = false
+
+            if (hasAccessibility) {
+                binding.textAccessibilityStatus.text = getString(R.string.accessibility_status_enabled)
+                binding.textAccessibilityStatus.setTextColor(ContextCompat.getColor(this, R.color.status_ok))
+            } else {
+                binding.textAccessibilityStatus.text = getString(R.string.accessibility_status_disabled)
+                binding.textAccessibilityStatus.setTextColor(ContextCompat.getColor(this, R.color.status_warning))
+            }
         }
 
         if (!hostnameInitialized && effectiveHostname != null) {
@@ -242,7 +291,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openAndroidNetworkSettings() {
-        val intent = Intent(Settings.ACTION_WIRELESS_SETTINGS)
+        openSafeIntent(Intent(Settings.ACTION_WIRELESS_SETTINGS))
+    }
+
+    private fun openSafeIntent(intent: Intent) {
         try {
             startActivity(intent)
         } catch (_: ActivityNotFoundException) {

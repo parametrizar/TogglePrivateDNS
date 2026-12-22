@@ -73,12 +73,12 @@
                         tools:text="Provider: dns.google" />
 
                     <TextView
-                        android:id="@+id/textPermissionStatus"
+                        android:id="@+id/textExecutionMethod"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
                         android:textAppearance="?attr/textAppearanceLabelLarge"
-                        tools:text="Permission granted" />
+                        tools:text="Active method: Direct silent toggle (ADB granted)" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/buttonAddTile"
@@ -114,7 +114,75 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- ADB Permission Setup Card (visible when permission is missing) -->
+            <!-- Accessibility Auto-Toggle Card (No ADB / No PC fallback) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardAccessibilitySetup"
+                style="@style/Widget.Material3.CardView.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                app:cardCornerRadius="20dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/section_accessibility_setup"
+                        android:textAppearance="?attr/textAppearanceTitleMedium" />
+
+                    <TextView
+                        android:id="@+id/textAccessibilityStatus"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:textAppearance="?attr/textAppearanceLabelLarge"
+                        tools:text="Accessibility auto-toggle is off" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/accessibility_explanation"
+                        android:textAppearance="?attr/textAppearanceBodyMedium" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="@string/accessibility_restricted_tip"
+                        android:textAppearance="?attr/textAppearanceBodySmall" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/buttonOpenAccessibility"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
+                            android:text="@string/btn_open_accessibility" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/buttonOpenAppInfo"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:text="@string/btn_open_app_info" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Optional ADB Permission Setup Card -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardAdbSetup"
                 style="@style/Widget.Material3.CardView.Outlined"
@@ -162,6 +230,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/buttonCopyAdb"
+                            style="@style/Widget.Material3.Button.TonalButton"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginEnd="6dp"
@@ -170,7 +239,7 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/buttonRecheckPermission"
-                            style="@style/Widget.Material3.Button.TonalButton"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="6dp"
